@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Output of detect.py (made fresh on every run)
+results.csv
+
+# PyCharm: personal settings only
+.idea/workspace.xml
+.idea/shelf/
+.DS_Store

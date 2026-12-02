@@ -1,0 +1,12 @@
+This diagram illustrates the overall architecture of our connected bioreactor control system.
+      
+At the centre, we have the Arduino Nano ESP32, which controls the main components of the system. It receives data sent from the sensors and uses this data to regulate the system automatically.
+
+For temperature control, the heating element maintains the required temperature. For pH control, the peristaltic pump adjusts the pH by adding acid and base into the container. We also monitor the stirring speed to ensure effective mixing.
+
+The Arduino Nano ESP32 communicates with a separate ESP32 connectivity board, which connects the system to an MQTT broker over Wi-Fi, allowing control from the interface.
+
+Finally, the dashboard allows users to monitor readings and adjust manually, while the data analysis component processes the readings and helps detect potential issues.
+
+All the hardware components except the stirring sub-system are powered by a 12-volt power supply.
+            
