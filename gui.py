@@ -71,6 +71,19 @@ def ref_value(x, r):
     return r["setpoints"].get(INFO[x]["key"])
 
 
+def setpoint_description(x, r):
+    """Text shown directly below the card's current reading."""
+    info = INFO[x]
+    ref = ref_value(x, r)
+    if ref is None:
+        value = "--"
+    else:
+        value = info["fmt"].format(ref)
+        if info["ref"] == "setpoint":
+            value = f"{value} {info['unit']}"
+    return f"{info['ref_label']} {value}"
+
+
 class App:
     def __init__(self, root):
         self.root = root
@@ -373,9 +386,7 @@ class App:
         c["badge"].config(text="ANOMALY" if flag else "NORMAL", bg=BAD if flag else OK)
         v = f.get(info["key"])
         c["value"].config(text="--" if v is None else fmt.format(v), fg=BAD if flag else INK)
-        ref = ref_value(x, r)
-        c["setpoint"].config(text=f"{info['ref_label']} "
-                                  + ("--" if ref is None else fmt.format(ref)))
+        c["setpoint"].config(text=setpoint_description(x, r))
         for key, lbl in c["extras"].items():
             ev = f.get(key)
             if key in ("acid_dose", "base_dose"):

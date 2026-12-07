@@ -15,6 +15,8 @@ remembers that direction, and stops at the big jump the other way.
 Right after an alarm ends, the rebound in the other direction must not start a
 new alarm, so starts in that direction are blocked until the reading has been
 back near the set-point for RESET_SEC seconds. A safety limit (MAX_ON) ends an alarm that never sees its end jump.
+ A pH set-point change holds the current flag unchanged for SETPOINT_GRACE_SEC
+ seconds so controller/set-point transitions are not mistaken for sensor jumps.
 
 Only data from the stream is used; never the fault labels.
 """
@@ -22,27 +24,42 @@ Only data from the stream is used; never the fault labels.
 from collections import deque
 
 # --- manual settings (tuned on the recorded real streams) ---
-START = 0.5     # reading this far from the set-point (either way) = fault starts
+START = 1.5     # reading this far from the set-point (either way) = fault starts
 END = 1.5       # reading this far the OTHER way = fault ends
 JUMP = 1.5      # ...and it must be a sudden jump: change of at least this within 2 s
 RESET = 0.5     # after an alarm, back within this of the set-point...
 RESET_SEC = 30  # ...for this many seconds = rebound over
 MAX_ON = 180    # seconds; end the alarm after this long without an end jump
+SETPOINT_GRACE_SEC = 5  # hold the flag unchanged after a pH set-point change
 
 
 class PhOffsetDetector:
     def __init__(self, baseline):
         self.mu = baseline["ph"]["mu"]          # used if no set-point is sent
+        self.previous_sp = self.mu
         self.on = False
         self.sign = 0          # direction of the current fault: -1 down, +1 up
         self.blocked = 0       # direction not allowed to start (rebound), 0 = none
         self.on_for = 0
         self.near = 0          # seconds the reading has been near the set-point
+        self.setpoint_grace = 0
         self.recent = deque(maxlen=3)            # last 3 readings (2-s jump)
 
     def update(self, f, setpoints):
         """Returns (flag, reason)."""
         sp = setpoints.get("ph", self.mu)
+
+        if sp != self.previous_sp:
+            self.previous_sp = sp
+            self.setpoint_grace = SETPOINT_GRACE_SEC
+            self.recent.clear()
+
+        if self.setpoint_grace > 0:
+            reason = (f"pH set-point changed; flag held unchanged "
+                      f"for {self.setpoint_grace} s")
+            self.setpoint_grace -= 1
+            return self.on, reason
+
         dev = f["ph"] - sp
         self.recent.append(f["ph"])
         jump = self.recent[-1] - self.recent[0]  # change over the last 2 s
