@@ -34,8 +34,8 @@ Only data from the stream is used; never the fault labels.
 from collections import deque
 
 # --- manual settings (tuned on the recorded real streams) ---
-THERM_ON = 2.0          # C below set-point that starts a therm_voltage_bias alarm
-THERM_OFF = 0.6         # alarm clears when less than this far from set-point (or past it)
+THERM_ON = 4.0          # C below set-point that starts a therm_voltage_bias alarm
+THERM_OFF = 2.0         # alarm clears when less than this far from set-point (or past it)
 THERM_JUMP = 1.0        # reading must change at least this much within 2 s to START an alarm
 THERM_RESET_SEC = 30    # after an alarm, reading near the set-point this long = rebound over
 NORMAL_OUTPUT = 0.038   # Wh of heat per second at 100 % heater power (healthy heater)

@@ -22,7 +22,7 @@ Only data from the stream is used; never the fault labels.
 from collections import deque
 
 # --- manual settings (tuned on the recorded real streams) ---
-START = 1.0     # reading this far from the set-point (either way) = fault starts
+START = 0.5     # reading this far from the set-point (either way) = fault starts
 END = 1.5       # reading this far the OTHER way = fault ends
 JUMP = 1.5      # ...and it must be a sudden jump: change of at least this within 2 s
 RESET = 0.5     # after an alarm, back within this of the set-point...

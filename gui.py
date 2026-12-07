@@ -56,7 +56,9 @@ INFO = {
     "ph_offset_bias": {
         "title": "pH offset bias", "sub": "pH  ·  pH probe reading",
         "key": "ph", "ref": "setpoint", "ref_label": "Set-point",
-        "unit": "pH", "fmt": "{:.3f}", "extras": [("Acid pump", "acid"), ("Base pump", "base")],
+        "unit": "pH", "fmt": "{:.3f}",
+        "extras": [("Acid pump", "acid"), ("Acid dosage", "acid_dose"),
+                   ("Base pump", "base"), ("Base dosage", "base_dose")],
         "color": "#7c3aed"},
 }
 
@@ -376,7 +378,13 @@ class App:
                                   + ("--" if ref is None else fmt.format(ref)))
         for key, lbl in c["extras"].items():
             ev = f.get(key)
-            lbl.config(text="--" if ev is None else f"{ev * 100:.1f} %",
+            if key in ("acid_dose", "base_dose"):
+                text = "--" if ev is None else f"{ev * 1000:.4f} mL"
+            elif ev is None:
+                text = "--"
+            else:
+                text = f"{ev * 100:.1f} %"
+            lbl.config(text=text,
                        fg=BAD if key == "heater_output" and flag else INK)
 
         # the number this card's detector works on, and its alarm level
