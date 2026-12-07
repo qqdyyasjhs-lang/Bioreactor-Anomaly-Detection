@@ -19,7 +19,7 @@ import time
 
 from baseline import load_baseline, load_thresholds, window_for
 from extract import (extract_features, extract_faults, extract_setpoints, extract_timestamp,
-                     extract_energy)
+                     extract_energy, extract_dosages)
 from score import z_scores, subsystem_scores
 from decide import Decider
 from evaluate import Scoreboard
@@ -70,6 +70,9 @@ class Detector:
             return None
         self.count += 1
         f["energy"] = extract_energy(msg)          # heater_energy_Wh (heater_power_loss)
+        dosages = extract_dosages(msg)
+        f["acid_dose"] = dosages["acid"] if dosages else None
+        f["base_dose"] = dosages["base"] if dosages else None
         setpoints = extract_setpoints(msg) or {}
         z = z_scores(f, self.baseline)
         sub_S = subsystem_scores(z)

@@ -82,6 +82,18 @@ def extract_energy(msg):
     return float(value) if isinstance(value, (int, float)) else None
 
 
+def extract_dosages(msg):
+    """Acid and base dosages in litres for this 1-second window."""
+    dosing = msg.get("dosing_L")
+    if not isinstance(dosing, dict):
+        return None
+    result = {}
+    for name in ("acid", "base"):
+        value = dosing.get(name)
+        result[name] = float(value) if isinstance(value, (int, float)) else None
+    return result
+
+
 def extract_timestamp(msg):
     """End time of the 1-second window (Unix seconds), or None.
     Useful for logging and for spotting repeated/missed messages."""
